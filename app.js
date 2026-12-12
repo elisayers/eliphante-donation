@@ -1,0 +1,6 @@
+const $=s=>document.querySelector(s);
+const safeUrl=s=>{try{const u=new URL(s);return u.protocol==='https:'?u.href:''}catch{return ''}};
+fetch('./config.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(config=>{
+ const donate=$('#donate');if(donate){const url=safeUrl(config.monthlyDonationUrl);if(url){donate.href=url;donate.hidden=false;donate.target='_blank';donate.rel='noopener noreferrer';$('#donate-note').textContent='Opens the monthly giving page in a new tab.'}}
+ const form=$('#contact-form');if(form){const endpoint=safeUrl(config.formEndpoint),state=$('#form-status');if(endpoint)state.textContent='';form.addEventListener('submit',async e=>{e.preventDefault();if(!endpoint){state.textContent='The inquiry form is not configured yet.';return}if(form.elements.website.value){state.textContent='Unable to submit this inquiry.';return}const button=form.querySelector('button');button.disabled=true;state.textContent='Sending your inquiry…';try{const r=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!r.ok)throw Error();form.reset();state.textContent='Your inquiry was sent. Thank you.'}catch{state.textContent='Your inquiry could not be sent. Please try again later.'}finally{button.disabled=false}})}
+});
